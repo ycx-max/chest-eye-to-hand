@@ -1,0 +1,88 @@
+# 首次使用：填写 hostname / domain；测量并添加盒子、夹持块等全部包络。
+# 默认未启用运动。仅有板的示例几何不能代表实际夹具。详见 docs/configuration.md。
+robot:
+  hostname: SET_ROBOT_HOSTNAME
+  domain: 0
+  reference: waist_yaw_link
+  camera_frame: chest_camera_color_optical_frame
+  image_topic: /chest_camera/color/image_raw
+  info_topic: /chest_camera/color/camera_info
+  joint_topic: /joint_states_tf
+  geometry_verified: false
+board:
+  type: checkerboard
+  model: DFOptix Q12-150-10
+  columns: 12
+  rows: 9
+  square_m: 0.01
+  min_corners: 88
+  max_rms_px: 1
+  min_square_px: 6
+  orientation_min_contrast: 35
+  physical_size_m:
+  - 0.15
+  - 0.15
+  pattern_size_m:
+  - 0.12
+  - 0.09
+  specification_source: https://www.dfoptic.com/in-stock-standards-product/152.html
+  origin: first_inner_corner_black_upper_left_front_face
+capture:
+  training: 30
+  validation: 10
+  settle_seconds: 1
+  pair_tolerance_seconds: 0.04
+motion:
+  joint_step_rad: 0.03490658503988659
+  velocity_rad_s: 0.04
+  acceleration_rad_s2: 0.08
+  jerk_rad_s3: 0.3
+  path_step_rad: 0.004
+  limit_margin_rad: 0.03
+  auto_span_rad: 0.22
+  max_attempts: 200
+  tracking_error_rad: 0.025
+  jog_settle_seconds: 0.2
+tool:
+  confirmed: false
+  arm: left
+  attachment: gripper
+  boxes_ee: []
+  touch_links:
+  - left_gripper_left_finger_link
+  - left_gripper_right_finger_link
+  confirmation: operator_visual
+  verified_fixed_pairs: []
+  visual_displacement_policy: warn
+environment:
+  other_gripper_empty_confirmed: false
+  confirmed_clear: false
+  boxes_reference: []
+collision:
+  clearance_m: 0.003
+schema: 1
+fixture:
+  verified: false
+  padding_m: 0.015
+  boxes_board:
+  - name: calibration_plate
+    size_m:
+    - 0.15
+    - 0.15
+    - 0.003
+    center_m:
+    - 0.05
+    - 0.035
+    - 0.0015
+    rpy_rad:
+    - 0.0
+    - 0.0
+    - 0.0
+planning:
+  camera_prior: urdf
+  T_reference_camera: null
+  max_envelope_m: 0.1
+  plan_max_age_seconds: 1800
+quality:
+  translation_rms_mm: 2.0
+  rotation_rms_deg: 0.5

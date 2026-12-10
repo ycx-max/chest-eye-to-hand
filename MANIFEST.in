@@ -1,0 +1,9 @@
+include LICENSE README.md THIRD_PARTY_NOTICES.md
+recursive-include src *.py *.yaml
+recursive-include docs *.md
+recursive-include examples *.py *.yaml
+recursive-include tests *.py
+recursive-include scripts *.py *.sh
+prune runs
+prune .venv
+global-exclude *.py[cod] __pycache__
