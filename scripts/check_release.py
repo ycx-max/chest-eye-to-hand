@@ -10,6 +10,7 @@ PNG = {f"docs/screenshots/{name}.png" for name in
        ("01-mount", "02-training", "03-validation", "04-results")}
 PNG |= {f"src/autocalib/resources/demo/{name}.png" for name in
         ("mount", "training", "validation", "complete")}
+MEDIA = {"docs/media/calibration-sampling-preview.gif", "docs/media/calibration-sampling-preview.mp4"}
 ALLOWED_ROOT = {"src", "tests", "config", "docs", "scripts", ".github"}
 ALLOWED_FILES = {"README.md", "THIRD_PARTY_NOTICES.md", "LICENSE",
                  ".gitignore", "MANIFEST.in", "pyproject.toml", "run.sh"}
@@ -39,8 +40,8 @@ def main():
             errors.append(name + ": outside release allowlist")
         if FORBIDDEN_PARTS.intersection(rel.parts) or path.suffix.lower() in FORBIDDEN_EXT:
             errors.append(name + ": runtime or vendor artifact")
-        if path.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}:
-            if name not in PNG:
+        if path.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4"}:
+            if name not in PNG | MEDIA:
                 errors.append(name + ": unreviewed image")
         else:
             try:
@@ -51,7 +52,7 @@ def main():
             except UnicodeDecodeError:
                 errors.append(name + ": unexpected binary")
         checked += 1
-    for name in PNG:
+    for name in PNG | MEDIA:
         if not (ROOT / name).is_file():
             errors.append(name + ": missing preview asset")
     for original in (ROOT / "config").rglob("*.yaml"):
@@ -69,7 +70,7 @@ def main():
         errors.append("recorded metrics must omit deployment extrinsics")
     if errors:
         raise SystemExit("\n".join(errors))
-    print(f"Public release check passed: {checked} files, {len(PNG)} approved images.")
+    print(f"Public release check passed: {checked} files, {len(PNG | MEDIA)} approved media files.")
 
 if __name__ == "__main__":
     main()

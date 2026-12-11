@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "chest-eye-to-hand"
 version = "1.0.0"
-description = "Eye-to-hand calibration workbench with manual mounting, dual-arm selection and independent validation"
+description = "Configurable eye-to-hand calibration workbench with web control, automated sampling and independent validation"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

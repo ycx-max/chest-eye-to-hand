@@ -1,6 +1,6 @@
 include LICENSE README.md THIRD_PARTY_NOTICES.md run.sh
 recursive-include config *.yaml
-recursive-include docs *.md *.png
+recursive-include docs *.md *.png *.gif *.mp4
 recursive-include scripts *.py
 recursive-include tests *.py *.cjs
 recursive-include src/autocalib/web/static *.html *.css *.js

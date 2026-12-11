@@ -20,12 +20,14 @@
 | joint_state_topic / monitored_groups | 实测关节状态与故障反馈 |
 | arms | 左右关节名、末端、参考系、轨迹控制器和夹爪 |
 | cameras | RGB 图像、CameraInfo、光学坐标系 |
-| camera_by_mode.eye_to_hand | 当前侧使用的固定相机键：head 或 chest |
+| camera_by_mode.eye_to_hand | 当前控制组使用的相机配置键，与 cameras 中对应条目一致 |
 | fixed_joints | 标定中必须保持不变的头部、腰部和另一臂关节 |
 | board_file / tool_file | 标定板与夹持物配置路径 |
 | calibration | 训练、验证数量和候选姿态范围 |
 
-用胸部相机时，将两侧 `camera_by_mode.eye_to_hand` 改为 `chest`，并选一个与胸部相机刚性固定的参考系。不能只更改网页显示名称。代码从运行中的 `/robot_description` 读取模型，使用已安装 ROS 包解析 mesh 路径。
+相机可安装在机器人本体或外部支架上，关键是采集期间与所选参考系保持固定关系；头部、胸部只是附带示例。当前驱动使用 left/right 两个控制组，其他机器人或控制组命名需适配接口。
+
+例如用胸部相机时，将两侧 `camera_by_mode.eye_to_hand` 改为 `chest`，并选一个与胸部相机刚性固定的参考系。不能只更改网页显示名称。代码从运行中的 `/robot_description` 读取模型，使用已安装 ROS 包解析 mesh 路径。
 
 相对配置引用按当前配置所在目录、当前工作目录、源码根目录、包内资源查找。自定义配置建议把引用文件放在其旁边或使用绝对路径，避免误加载其他同名模板。发布包内保留一份模板，以支持离开源码目录后运行。
 
