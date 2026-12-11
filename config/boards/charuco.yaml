@@ -1,0 +1,11 @@
+family: charuco
+cols: 10
+rows: 7
+square_length_m: 0.02
+marker_length_m: 0.015
+dictionary: DICT_6X6_250
+first_marker_id: 0
+legacy_pattern: false
+dimensions_measured: false
+accept_nominal_dimensions: true
+dimension_source: charuco-7x10-20mm.pdf

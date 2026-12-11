@@ -1,9 +1,8 @@
-include LICENSE README.md THIRD_PARTY_NOTICES.md
-recursive-include src *.py *.yaml
-recursive-include docs *.md
-recursive-include examples *.py *.yaml
-recursive-include tests *.py
-recursive-include scripts *.py *.sh
-prune runs
-prune .venv
-global-exclude *.py[cod] __pycache__
+include LICENSE README.md THIRD_PARTY_NOTICES.md run.sh
+recursive-include config *.yaml
+recursive-include docs *.md *.png
+recursive-include scripts *.py
+recursive-include tests *.py *.cjs
+recursive-include src/autocalib/web/static *.html *.css *.js
+recursive-include src/autocalib/resources *.yaml *.json *.png
+global-exclude __pycache__ *.py[cod]

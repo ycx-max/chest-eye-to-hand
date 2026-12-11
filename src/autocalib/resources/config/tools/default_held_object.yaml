@@ -1,0 +1,70 @@
+profile_id: example_held_board
+geometry_confirmed: false
+arm: right
+end_effector_frame: right_arm_ee
+attachment: gripper
+mount_confirmed: false
+ee_collision_boxes:
+- name: box_body
+  size_m:
+  - 0.2290739759547087
+  - 0.27478501739495126
+  - 0.13
+  center_m:
+  - 0.10718081827923107
+  - 0.007216905690068123
+  - 0.24327936990086013
+  rpy_rad:
+  - -1.5028861707569892
+  - 1.501412159762526
+  - 0.18750236076394833
+- name: gripping_block
+  size_m:
+  - 0.10866090289389767
+  - 0.10797704697453805
+  - 0.13
+  center_m:
+  - -0.021765484858962236
+  - -0.00824509102715541
+  - 0.23183551920640655
+  rpy_rad:
+  - -1.5028861707569892
+  - 1.501412159762526
+  - 0.18750236076394833
+- name: protruding_cardboard
+  size_m:
+  - 0.10492849843445272
+  - 0.12888312822695563
+  - 0.13
+  center_m:
+  - 0.032491441004601426
+  - -0.0022495800379179233
+  - 0.34437644810366524
+  rpy_rad:
+  - -1.5028861707569892
+  - 1.501412159762526
+  - 0.18750236076394833
+default_policy: 'Example dimensions only. Measure your actual object and mounting,
+  then set geometry_confirmed: true. No contact exemption is enabled by default.'
+contact_profile:
+  enabled: false
+  reference_arm: right
+  pairs:
+  - - 0
+    - right_gripper_base_link
+  - - 0
+    - right_gripper_left_bar_link
+  - - 0
+    - right_gripper_right_bar_link
+  - - 0
+    - right_gripper_left_parallel_bar_link
+  - - 0
+    - right_gripper_right_parallel_bar_link
+  - - 1
+    - right_gripper_left_bar_link
+  - - 1
+    - right_gripper_right_bar_link
+  - - 1
+    - right_gripper_left_parallel_bar_link
+  - - 1
+    - right_gripper_right_parallel_bar_link

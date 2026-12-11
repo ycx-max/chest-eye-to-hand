@@ -1,35 +1,25 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
-
 [project]
 name = "chest-eye-to-hand"
-version = "0.1.0"
-description = "Replanned left-arm eye-to-hand calibration with a fixed chest camera"
+version = "1.0.0"
+description = "Eye-to-hand calibration workbench with manual mounting, dual-arm selection and independent validation"
 readme = "README.md"
-requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{name = "chest-eye-to-hand contributors"}]
-dependencies = [
-  "numpy>=1.24,<3", "scipy>=1.10,<2", "PyYAML>=6,<7",
-  "opencv-contrib-python-headless>=4.8,<5"
-]
-classifiers = ["Programming Language :: Python :: 3", "Operating System :: POSIX :: Linux"]
-
+requires-python = ">=3.10"
+dependencies = ["numpy<2", "scipy", "PyYAML", "opencv-contrib-python-headless>=4.8,<4.12", "python-fcl==0.7.0.11"]
+[project.urls]
+Repository = "https://github.com/ycx-max/chest-eye-to-hand"
 [project.optional-dependencies]
-robot = ["python-fcl>=0.7,<0.8"]
-dev = ["pytest>=8,<10", "build>=1,<2"]
-
+dev = ["pytest", "build"]
 [project.scripts]
-handeye = "chest_handeye.cli:main"
-
+autocalib = "autocalib.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
-
 [tool.setuptools.package-data]
-chest_handeye = ["templates/*.yaml"]
-
+autocalib = ["web/static/*", "resources/config/robots/*.yaml", "resources/config/tools/*.yaml", "resources/config/boards/*.yaml", "resources/config/fixtures/*.yaml", "resources/config/*.yaml", "resources/demo/*.json", "resources/demo/*.png"]
 [tool.pytest.ini_options]
-testpaths = ["tests"]
 pythonpath = ["src"]
+testpaths = ["tests"]

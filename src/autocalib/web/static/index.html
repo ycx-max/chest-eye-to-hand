@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>眼在手外自动标定</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<nav class="sidebar">
+  <div class="brand"><span class="brand-mark">◎</span><div>CALIBRATION<br><small>眼在手外自动标定</small></div></div>
+  <p class="nav-caption">工作流程</p>
+  <button id="nav-handeye" class="nav-item active"><span>01</span>眼在手外标定</button>
+  <button hidden id="nav-tcp" class="nav-item"><span>02</span>TCP 偏移标定</button>
+  <div class="nav-note" id="switch-hint">每次只运行一项任务</div>
+  <div class="sidebar-bottom"><span class="connection-dot" id="connection-dot"></span><span id="connection">正在连接</span><p>独立工作台 · 8772</p></div>
+</nav>
+<div class="workspace">
+<header><div><p class="eyebrow">ROBOT CALIBRATION</p><h1 id="page-title">眼在手外自动标定</h1><p id="mode" class="muted"></p></div><span id="state-badge" class="badge">准备中</span></header>
+<div class="preview-banner" id="preview-banner" hidden><strong id="preview-label">只读预览</strong><select id="preview-stage"><option value="mount">装夹界面示意</option><option value="training">实机训练记录 · 18/30</option><option value="validation">实机验证记录 · 5/10</option><option value="complete">实机完成结果 · 30＋10</option></select></div>
+<div class="occupation" id="occupation" hidden></div>
+<main>
+<section class="camera-card">
+  <div class="card-heading"><div><span class="live-dot"></span>相机画面</div><span id="board" class="muted"></span></div>
+  <div class="camera-frame"><img id="camera" alt="等待头部相机画面"></div>
+  <div class="message-box" aria-live="polite"><span class="message-icon">↳</span><p id="message">正在建立工作台连接…</p></div>
+  <p id="error" role="alert"></p>
+</section>
+<aside class="control-card">
+  <div class="card-heading"><strong>操作面板</strong><span id="counts" class="muted">训练 0/30 · 验证 0/10</span></div>
+  <div class="arm-selector"><label for="arm-select">本轮标定机械臂</label><select id="arm-select"><option value="right">右臂＋右夹爪</option><option value="left">左臂＋左夹爪</option></select></div>
+  <p id="other-gripper" class="small muted"></p>
+  <p id="setup" class="setup"></p>
+  <div id="handeye-panel">
+    <div class="steps"><span>① 网页装夹</span><span>② 自动采集</span><span>③ 结果下载</span></div>
+    <div class="mount-panel">
+      <label for="gripper-force">夹持力设定（N）</label>
+      <input id="gripper-force" type="number" value="80" step="1" inputmode="decimal">
+      <div class="button-row"><button data-command="gripper_open" id="gripper-open" class="secondary">张开夹爪</button><button data-command="gripper_grasp" id="gripper-grasp" class="primary">夹紧标定板</button></div>
+      <p id="gripper-status" class="small muted">等待夹爪反馈</p>
+      <p class="small muted">低速夹紧；设定力是指令限力值，非实时测得夹持力。张开前请托住标定板。</p>
+      <label class="mount-check"><input id="mount-check" type="checkbox">我已确认板夹牢、夹持物位于默认包络内，与夹爪底座和连杆无实物干涉，运动范围已清空。</label>
+      <button data-command="confirm_mount" id="confirm-mount" class="secondary wide">确认本轮装夹</button>
+      <p id="mount-status" class="small muted">每轮需重新确认装夹。</p>
+    </div>
+    <button data-command="preflight" class="secondary wide">检查准备状态</button>
+    <button data-command="start" id="start" class="primary wide">自动采集（训练＋独立验证）</button>
+    <button data-command="resume" id="resume" class="secondary wide">重新检查并继续</button>
+  </div>
+  <div id="tcp-panel" hidden>
+    <div class="steps"><span>① 视觉识别</span><span>② 抓取记录</span><span>③ 计算偏移</span></div>
+    <button data-command="detect" id="detect" class="primary wide">视觉识别 · 锁定探针位置</button>
+    <div class="probe-grid"><button id="probe-0" class="probe">P1</button><button id="probe-1" class="probe">P2</button><button id="probe-2" class="probe">P3</button></div>
+    <p class="small muted" id="probe-hint">先填写工装 YAML 中的安装坐标和抓取高度；高度从板面量起。</p>
+    <button data-command="record_grasp" id="record" class="primary wide">记录当前抓取位置</button>
+    <div class="button-row"><button data-command="exclude_last" id="exclude" class="secondary">撤销最后一组</button><button data-command="calculate_tcp" id="calculate" class="secondary">计算 TCP</button></div>
+  </div>
+  <div class="divider"></div>
+  <div class="button-row"><button id="enable" class="secondary">启用键盘移动</button><button hidden data-command="gripper" id="gripper" class="secondary">闭合夹爪</button></div>
+  <div class="key-grid">
+    <span>+X / −X</span><span><kbd>W</kbd><kbd>S</kbd></span><span>+Y / −Y</span><span><kbd>A</kbd><kbd>D</kbd></span>
+    <span>+Z / −Z</span><span><kbd>Q</kbd><kbd>E</kbd></span><span>绕 X</span><span><kbd>I</kbd><kbd>K</kbd></span>
+    <span>绕 Y</span><span><kbd>J</kbd><kbd>L</kbd></span><span>绕 Z</span><span><kbd>U</kbd><kbd>O</kbd></span>
+  </div>
+  <p class="small muted" id="speed"></p>
+  <button data-command="stop" class="stop wide">暂停运动 <kbd>Space</kbd></button>
+  <p class="small muted">按住移动，松键或失焦停止手动运动。自动采集不依赖网页焦点。</p>
+</aside>
+<section class="results-card"><div class="card-heading"><strong>本轮标定结果</strong><span id="tool-info" class="muted"></span></div>
+<p id="result">完成采集后显示结果</p><p class="session-path" id="session">尚未建立采集会话</p>
+<div class="result-actions"><button id="download-current" class="primary" disabled>下载本轮 YAML</button></div>
+<details class="history"><summary>查看历史完成结果</summary><div class="button-row"><select id="history-select" aria-label="历史标定会话"></select><button id="refresh-results" class="secondary">刷新列表</button><button id="download-history" class="secondary" disabled>下载所选 YAML</button></div><pre id="history-result">暂无完成结果</pre></details></section>
+</main>
+<footer><span id="footer-note" class="muted">基于 dufeiteng 自动标定流程适配；本轮独立采集和计算。</span><div class="button-row"><button data-command="new_task" id="new-task" class="secondary">新建一轮</button><button data-command="finish_task" id="finish" class="secondary">结束本轮并保存</button><button data-command="finish_exit" id="exit" class="exit">保存、计算并退出 <kbd>Esc</kbd></button></div></footer>
+</div><script src="/app.js"></script>
+</body></html>

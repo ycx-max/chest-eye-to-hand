@@ -1,0 +1,5 @@
+geometry_confirmed: false
+attachment: gripper
+mount_confirmed: false
+ee_collision_boxes: []
+note: 必须填写当前夹持物在所选末端坐标系下的实测包络（包含板、盒子、柄和余量）；不要直接沿用旧装夹或另一侧。

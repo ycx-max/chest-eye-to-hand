@@ -1,0 +1,18 @@
+# 所有位置/长度单位 mm。先填写实测安装点及抓取高度，再设置 positions_confirmed: true。
+# 只配置板面到指定抓取点的距离；不要求探针总长度或单独的外露长度。
+# ChArUco坐标：原点棋盘左上角，X向右、Y向下，正Z按右手系；朝观察者伸出的探针为 -Z。
+board_file: ../boards/charuco.yaml
+positions_confirmed: false
+probes:
+  - id: P1
+    base_position_mm: [null, null, 0]
+    axis_board: [0, 0, -1]
+    grasp_height_mm: 100
+  - id: P2
+    base_position_mm: [null, null, 0]
+    axis_board: [0, 0, -1]
+    grasp_height_mm: 100
+  - id: P3
+    base_position_mm: [null, null, 0]
+    axis_board: [0, 0, -1]
+    grasp_height_mm: 100

@@ -1,0 +1,200 @@
+id: example_robot
+adapter: kitt58
+expected_hostname: SET_YOUR_ROBOT_HOSTNAME
+ros_domain_id: 0
+board_file: config/boards/aprilgrid.yaml
+joint_state_topic: /joint_states_tf
+monitored_groups:
+- /left_arm/joint_group_state
+- /right_arm/joint_group_state
+- /waist/joint_group_state
+- /head/joint_group_state
+arms:
+  left:
+    joints:
+    - left_arm_shoulder_yaw
+    - left_arm_shoulder_pitch
+    - left_arm_upperarm_roll
+    - left_arm_elbow_pitch
+    - left_arm_forearm_roll
+    - left_arm_wrist_pitch
+    - left_arm_wrist_yaw
+    reference_frame: waist_yaw_link
+    end_effector_frame: left_arm_ee
+    controller: /left_arm_trajectory_controller
+    gripper: /left_gripper
+    board_touch_links:
+    - left_gripper_left_finger_link
+    - left_gripper_right_finger_link
+    camera_by_mode:
+      eye_in_hand: left_wrist
+      eye_to_hand: chest
+  right:
+    joints:
+    - right_arm_shoulder_yaw
+    - right_arm_shoulder_pitch
+    - right_arm_upperarm_roll
+    - right_arm_elbow_pitch
+    - right_arm_forearm_roll
+    - right_arm_wrist_pitch
+    - right_arm_wrist_yaw
+    reference_frame: waist_yaw_link
+    end_effector_frame: right_arm_ee
+    controller: /right_arm_trajectory_controller
+    gripper: /right_gripper
+    board_touch_links:
+    - right_gripper_left_finger_link
+    - right_gripper_right_finger_link
+    camera_by_mode:
+      eye_in_hand: right_wrist
+      eye_to_hand: chest
+fixed_joints:
+  left:
+  - waist_yaw
+  - waist_pitch_upper
+  - waist_pitch_mid
+  - waist_pitch_lower
+  - head_neck_yaw
+  - head_pitch
+  - right_arm_shoulder_yaw
+  - right_arm_shoulder_pitch
+  - right_arm_upperarm_roll
+  - right_arm_elbow_pitch
+  - right_arm_forearm_roll
+  - right_arm_wrist_pitch
+  - right_arm_wrist_yaw
+  right:
+  - waist_yaw
+  - waist_pitch_upper
+  - waist_pitch_mid
+  - waist_pitch_lower
+  - head_neck_yaw
+  - head_pitch
+  - left_arm_shoulder_yaw
+  - left_arm_shoulder_pitch
+  - left_arm_upperarm_roll
+  - left_arm_elbow_pitch
+  - left_arm_forearm_roll
+  - left_arm_wrist_pitch
+  - left_arm_wrist_yaw
+motion:
+  joint_margin_rad: 0.03
+  velocity_rad_s: 0.06
+  acceleration_rad_s2: 0.12
+  jerk_rad_s3: 0.5
+  tracking_error_rad: 0.01
+  speed_scale: 2.25
+  collision_joint_step_rad: 0.01
+  planning_timeout_s: 4.0
+  lock_paths:
+  - robot.lock
+  external_pending_paths: []
+  tool_workspace_radius_m: 0.08
+  wrist_operating_limits:
+    maximum_abs_pitch_deg: 56.282
+    maximum_abs_yaw_deg: 46.0
+    maximum_sum_abs_pitch_yaw_deg: 100.0
+collision:
+  clearance_m: 0.015
+  allowed_pairs: []
+  mechanical_contact_groups:
+  - - left_gripper_base_link
+    - left_gripper_width_link
+    - left_gripper_left_bar_link
+    - left_gripper_left_finger_link
+    - left_gripper_left_parallel_bar_link
+    - left_gripper_right_bar_link
+    - left_gripper_right_finger_link
+    - left_gripper_right_parallel_bar_link
+  - - right_gripper_base_link
+    - right_gripper_width_link
+    - right_gripper_left_bar_link
+    - right_gripper_left_finger_link
+    - right_gripper_left_parallel_bar_link
+    - right_gripper_right_bar_link
+    - right_gripper_right_finger_link
+    - right_gripper_right_parallel_bar_link
+  mesh_pair_clearance:
+  - links:
+    - left_arm_forearm_roll_link
+    - left_arm_wrist_yaw_link
+    clearance_m: 0.001
+    reason: 同一腕部壳体内的装配间隙；使用原始三角网格，仍检查碰撞，禁止用凸包填充空腔。
+  - links:
+    - right_arm_forearm_roll_link
+    - right_arm_wrist_yaw_link
+    clearance_m: 0.001
+    reason: 同一腕部壳体内的装配间隙；使用原始三角网格，仍检查碰撞，禁止用凸包填充空腔。
+  scope: robot_self
+tool:
+  geometry_confirmed: false
+  boxes:
+  - name: board_and_backing_placeholder
+    size_m:
+    - 0.35
+    - 0.26
+    - 0.04
+    center_m:
+    - 0.1
+    - 0.07
+    - 0.0
+  - name: handle_placeholder
+    size_m:
+    - 0.08
+    - 0.12
+    - 0.08
+    center_m:
+    - 0.1
+    - 0.18
+    - 0.0
+  note: 示例包络，不代表实测；按实体外形修改，包含装夹和名义外参误差余量，再确认geometry_confirmed。中心以板坐标原点为准。
+capture:
+  stable_seconds: 1.5
+  max_age_seconds: 0.5
+  max_pair_delta_seconds: 0.04
+  max_feedback_gap_seconds: 0.15
+  max_joint_range_rad: 0.0015
+  max_pose_range_m: 0.0004
+  max_pose_range_deg: 0.12
+  max_waist_change_rad: 0.002
+  min_tags: 8
+  min_hull_fraction: 0.02
+  min_tag_edge_pixels: 8
+  max_reprojection_rms_px: 0.8
+  max_corner_error_px: 2.5
+  min_planar_solution_gap_px: 0.05
+  duplicate_translation_m: 0.008
+  duplicate_rotation_deg: 4.0
+  min_charuco_corners: 12
+  start_roi:
+  - 0.18
+  - 0.12
+  - 0.82
+  - 0.88
+calibration:
+  training_samples: 30
+  validation_samples: 10
+  max_candidates: 180
+  candidate_refills_per_run: 3
+  acceptance:
+    minimum_validation_samples: 10
+    policy: report_only
+  mode: eye_in_hand
+cameras:
+  chest:
+    image_topic: /chest_camera/color/image_raw
+    info_topic: /chest_camera/color/camera_info
+    frame: chest_camera_color_optical_frame
+    label: 胸部相机
+  left_wrist:
+    image_topic: /left_wrist_camera/color/image_raw
+    info_topic: /left_wrist_camera/color/camera_info
+    frame: left_wrist_camera_color_optical_frame
+    label: 左腕相机
+  right_wrist:
+    image_topic: /right_wrist_camera/color/image_raw
+    info_topic: /right_wrist_camera/color/camera_info
+    frame: right_wrist_camera_color_optical_frame
+    label: 右腕相机
+gripper:
+  default_force_n: 80.0

@@ -1,0 +1,98 @@
+{
+  "recorded_at": "2026-12-11",
+  "description": "Selected real robot camera frames and saved consistency metrics. Web UI replay, not a live demonstration. Mount stage is illustrative. Extrinsic matrices and joint observations are not distributed.",
+  "result": {
+    "method": "PARK",
+    "frames": {
+      "reference": "head_pitch_link",
+      "ee": "right_arm_ee",
+      "camera": "head_camera_color_optical_frame"
+    },
+    "training": {
+      "count": 30,
+      "translation_rms_mm": 3.8517512397344236,
+      "translation_p95_mm": 6.237784429988323,
+      "translation_max_mm": 6.820947860895689,
+      "rotation_rms_deg": 0.679919080942849,
+      "rotation_max_deg": 1.2846460899026475
+    },
+    "validation": {
+      "count": 10,
+      "translation_rms_mm": 3.3367845327322563,
+      "translation_max_mm": 4.715832968496102,
+      "rotation_rms_deg": 0.8001858094018806,
+      "rotation_max_deg": 1.8354508894328403,
+      "errors": [
+        {
+          "translation_mm": 3.946038825489374,
+          "rotation_deg": 0.22432306237493507
+        },
+        {
+          "translation_mm": 1.9490166491078944,
+          "rotation_deg": 0.22918430357048858
+        },
+        {
+          "translation_mm": 4.27984330044422,
+          "rotation_deg": 0.5759721651139527
+        },
+        {
+          "translation_mm": 1.8593772000548234,
+          "rotation_deg": 0.6194625092156207
+        },
+        {
+          "translation_mm": 2.4457370933834466,
+          "rotation_deg": 1.1417529699434694
+        },
+        {
+          "translation_mm": 1.9108775026555764,
+          "rotation_deg": 0.3237840020377731
+        },
+        {
+          "translation_mm": 3.897828269240821,
+          "rotation_deg": 0.7663506583689923
+        },
+        {
+          "translation_mm": 2.8869859682311594,
+          "rotation_deg": 0.41932977441317076
+        },
+        {
+          "translation_mm": 3.8467080829566127,
+          "rotation_deg": 1.8354508894328403
+        },
+        {
+          "translation_mm": 4.715832968496102,
+          "rotation_deg": 0.21024413402798556
+        }
+      ],
+      "policy": "report_only",
+      "passed": null,
+      "complete": true
+    },
+    "calibration_complete": true,
+    "mode": "eye_to_hand",
+    "preview_only": true,
+    "warning": "Recorded consistency metrics only. Extrinsic matrices intentionally omitted from this preview."
+  },
+  "images": {
+    "mount": {
+      "image_sha256": "e880ffb07b761082c903ee9073ffab5488e28832e1bd9e9a55d2b3e993dd7149",
+      "split": "train",
+      "index": 1
+    },
+    "training": {
+      "image_sha256": "fc9781ef0744cb9e20c7694a191958956b03cf7325b64922ac6599fdf75cf239",
+      "split": "train",
+      "index": 18
+    },
+    "validation": {
+      "image_sha256": "3ae9128ce8ee0d5f4dee2d46dd23b78c2df1a5f5b84b36f4c1cc12eab878accb",
+      "split": "validation",
+      "index": 5
+    },
+    "complete": {
+      "image_sha256": "4842a36b5a7ddb3aef25e43feffadc32be45b0281a80b4363356c02759ea3fa3",
+      "split": "validation",
+      "index": 10
+    }
+  }
+}

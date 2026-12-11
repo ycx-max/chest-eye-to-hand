@@ -1,13 +1,18 @@
-# 第三方依赖
+# 来源与第三方说明
 
-本项目代码采用 MIT。下面的软件需要用户另行安装，各自仍受其上游许可证约束；本发行包不包含它们的源码、二进制、SDK、URDF 或 STL。
+本仓库沿用原项目 MIT 许可证。当前工作台基于用户提供的自动化手眼标定流程及夹爪控制适配实现演进；原流程主要用于眼在手上，本版本增加并验证眼在手外的矩阵约定、夹持板几何约束、独立验证、网页装夹与结果管理。源码部分保留眼在手上和 TCP 的内部模块供测试与后续适配；公开主命令固定为眼在手外工作台。
 
-- [NumPy](https://numpy.org/)：数组运算。
-- [SciPy](https://scipy.org/)：旋转平均与数值逆解。
-- [OpenCV](https://opencv.org/) / [opencv-python wheels](https://github.com/opencv/opencv-python)：棋盘检测、PnP、手眼求解、图像处理。
-- [PyYAML](https://pyyaml.org/)：配置与结果格式。
-- [python-fcl](https://github.com/BerkeleyAutomation/python-fcl) / [FCL](https://github.com/flexible-collision-library/fcl)：碰撞与距离计算。
-- [ROS 2 Jazzy](https://docs.ros.org/en/jazzy/) 与 [ros2_controllers](https://control.ros.org/jazzy/index.html)：通信和轨迹执行。
-- 厂家 Anyverse ROS 包与驱动：需要用户已安装的厂商软件。原型环境的 anyverse_robot_msgs 0.66.8 的 package.xml 声明为 Proprietary。MIT 不授予该厂家软件或其模型的再分发权利。
+这不是所有底层软件的重新授权，也不包含厂商机器人固件或其 SDK 源码。部署时使用机器人已经授权安装的 ROS 消息接口、URDF 和网格资源，它们遵循各自许可。
 
-运行时读取的模型和采集数据进入用户自己的 runs 目录，不属于本项目的公共发行内容。用户发布自己的数据集前应单独审核其中的画面、设备标识与厂商资源。
+主要依赖及各自许可应以对应发行版为准：
+
+- OpenCV（含 contrib）：图案检测、PnP、calibrateHandEye。
+- NumPy、SciPy：数值运算、旋转和优化。
+- PyYAML：配置和结果序列化。
+- python-fcl / FCL：碰撞和距离计算。
+- ROS 2、ros2_control、厂商 anyverse_robot_msgs：现场通信与动作接口，未打包进入发行物。
+- pytest：单元测试。Node.js 内置测试运行器：前端事件测试。
+
+截图包含用户此次标定工作台与精选相机画面；板面保留其 DFOptix 商标。该标识仅说明所用设备，不暗示厂商赞助。预览不提供其他机器人的可用外参。
+
+MIT 代码许可见 LICENSE；第三方依赖随其自身分发保留许可信息。

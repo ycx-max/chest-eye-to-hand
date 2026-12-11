@@ -1,0 +1,10 @@
+family: checkerboard
+model: DFOptix Q12-150-10
+cols: 12
+rows: 9
+square_length_m: 0.01
+physical_size_m: 0.15
+dimensions_measured: false
+dimension_source: DFOptix model nominal; verify square pitch before capture
+orientation_min_contrast: 35
+min_square_px: 7

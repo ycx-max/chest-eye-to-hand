@@ -1,151 +1,134 @@
-# Chest Eye-to-Hand · 胸部相机眼在手外标定
+# chest-eye-to-hand
 
-将固定胸部相机与左臂末端的观测配对，自动完成 **30 个训练姿态 + 10 个独立验证姿态**，导出视觉抓取可读取的 YAML。采用 MIT 许可证。
+固定相机观察夹爪上的标定板，自动求解相机到机器人参考坐标系的变换。当前工作台支持**头部/胸部相机配置、左/右臂选择、网页夹爪装夹、笛卡尔键盘微调、自动采集与 YAML 下载**。
 
-每次从当前装夹重新观测、规划和检查路径。复用的是程序与相对采样策略，不是某台机器人的绝对关节轨迹。
+本版本替换仓库原有程序，保留 Git 历史；Python 包入口改为 `autocalib`。默认配置是**头部相机＋右臂**，项目名称沿用 chest-eye-to-hand。旧版命令和会话格式不保证兼容。
 
-## v0.1 支持范围
+## 网页预览
 
-| 项目 | 支持条件 |
-| --- | --- |
-| 机器人 | K15 Air 系列、七关节左臂、厂家 Anyverse ROS 2 接口 |
-| 软件栈 | Ubuntu 24.04 / ROS 2 Jazzy；原型所用 `anyverse_robot_msgs` 为 0.66.8 |
-| 相机 | 固定胸部彩色相机，原始图像和匹配 CameraInfo |
-| 标定板 | DFOptix Q12-150-10，12×9 方格、11×8 内角点、10 mm 格长、150 mm 方板 |
-| 坐标系 | `chest_camera_color_optical_frame → waist_yaw_link`；左末端 `left_arm_ee` |
-| 运动接口 | 厂家已经运行的 `left_arm_trajectory_controller/follow_joint_trajectory` |
-| 工位 | 标定板与左夹爪刚性固定；右夹爪空载；腰部、头部、其他关节保持固定 |
+以下截图由本项目网页渲染。相机图像和完成指标来自 **2026-12-11 的真实右臂标定记录**；训练/验证阶段为保存记录的回放，不是新的现场运行。装夹页是操作界面示意，背景使用首个真实采样图像。为截屏没有驱动机器人。
 
-同规格机器人仍需填写本机 hostname、ROS domain，并核对真实 URDF、夹爪安装、夹具尺寸、相机规划初值和工位。软件拒绝使用占位夹爪模型；精细 CAD 也可以由经过核对、覆盖实物的保守模型替代，但本程序不会自动猜测安装坐标。
+### 1. 网页装夹
 
-**验证边界：** 采集策略来源于已完成的左臂实机流程；这个独立发行版经过合成数据、模拟规划和故障测试，尚未重新执行一轮实机 40 点，也未在其他机器上验证。详见 [验证说明](docs/validation.md)。
+选择机械臂，设置夹持力，夹牢标定板后确认本轮装夹。预览中的按钮被禁用。
 
-## 无机器人先体验
+![网页装夹界面示意，使用真实首帧](docs/screenshots/01-mount.png)
 
-在 Linux、Python 3.10 或更高版本环境：
+### 2. 自动训练采集
+
+真实训练记录第 18/30 组，背景是对应采样时保存的图像。
+
+![真实训练记录回放，第18组](docs/screenshots/02-training.png)
+
+### 3. 独立验证
+
+训练冻结后再采集独立验证姿态，验证数据不参与参数拟合。
+
+![真实独立验证记录回放，第5组](docs/screenshots/03-validation.png)
+
+### 4. 标定结果与下载
+
+![真实完成记录回放及结果](docs/screenshots/04-results.png)
+
+该次运行完成 30 组训练和 10 组验证，选择 PARK 方法：
+
+| 指标 | 训练 | 独立验证 |
+| --- | ---: | ---: |
+| 位置一致性 RMS | 3.85 mm | 3.34 mm |
+| 位置最大偏差 | 6.82 mm | 4.72 mm |
+| 角度一致性 RMS | 0.68° | 0.80° |
+| 角度最大偏差 | 1.28° | 1.84° |
+
+这些数值描述标定板位姿的一致性，**不等于机器人实际抓取绝对精度**。目前有右臂完整实机运行记录；左臂已完成接口、侧别切换和只读流程验证，尚未完成同等规模实机标定。发布前的可移植性改动仅做离线测试，未再次驱动机器人。
+
+## 先在普通电脑查看
+
+推荐 Linux、Python 3.10–3.12。网页回放无需 ROS、机器人或相机：
 
 ```bash
+git clone https://github.com/ycx-max/chest-eye-to-hand.git
+cd chest-eye-to-hand
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e .
-handeye demo --workdir runs/demo
+python -m pip install -e '.[dev]'
+autocalib demo --port 8772
 ```
 
-它生成独立的 30＋10 合成数据、冻结结果和 `runs/demo/synthetic_session/calibration.yaml`，不导入 ROS、不连接机器人、不发运动。再次运行请换一个输出目录，防止覆盖数据。
+在运行它的电脑打开 **http://127.0.0.1:8772/**。可切换装夹、训练、验证和完成阶段。回放下载的是“仅指标预览 YAML”，有明确标识且不含外参，不能用于控制机器人。
 
-## 在机器人上使用
+依赖采用 headless OpenCV，不需要桌面显示。ARM64 机器人若缺少相应 Python/FCL wheel，须按其已有 ROS 与厂商环境安装依赖，见[安装与配置](docs/configuration.md)。
 
-### 1. 准备依赖
+## 在机器人上运行
 
-首先确保厂家 ROS、驱动、控制器、相机和机器人描述已正常启动。厂家 SDK、消息包、URDF 和 STL **不包含在本仓库中**，需要用户已有的合法安装。
+当前包含 Ling Robotics / Anyverse ROS 2 接口适配器；它不是任意机械臂的即插即用驱动。新型号需要适配控制、反馈、URDF 和相机接口。厂商 SDK、URDF、网格、相机内参和现场外参不随本仓库分发。
 
-可用系统已有科学计算库建立环境：
+1. 在机器人终端加载其现有 ROS 2 和厂商工作空间环境。
+2. 复制并修改 `config/robots/example_head.yaml`：真实主机名、ROS 域、关节名、控制器、参考系、相机话题。
+3. 核对标定板格长；测量夹持物尺寸和装夹位置，修改 `config/tools/default_held_object.yaml` 后才设 `geometry_confirmed: true`。公开模板默认未确认，接触例外默认关闭。
+4. 先做只读检查：
 
 ```bash
-python3 -m venv --system-site-packages .venv
-source .venv/bin/activate
-python -m pip install --no-deps -e .
+autocalib doctor --robot config/robots/example_head.yaml --arm right
+autocalib ui --robot config/robots/example_head.yaml --arm right --port 8772
 ```
 
-运行时需要 NumPy、SciPy、PyYAML、带相应功能的 OpenCV、python-fcl，以及厂家 ROS 消息。依赖说明与环境脚本见 [安装说明](docs/installation.md)。不要为了安装本项目升级机器人整套系统或厂家软件。
-
-### 2. 生成并填写本机配置
+确认配置后退出只读程序，再启动允许网页操作的工作台：
 
 ```bash
-handeye init --output robot.local.yaml
+autocalib ui --robot config/robots/example_head.yaml --arm right --port 8772 --execute
 ```
 
-编辑 `robot.local.yaml`：
+源码目录也可用 `bash run.sh ui --execute ...`。**公开版无参数 `bash run.sh` 默认为只读**，与原现场启动脚本不同。即使指定 `--execute`，启动本身也不会移动机器人；由操作者完成装夹并在网页点击“自动采集”后开始。
 
-- 填写 `robot.hostname`（机器人终端运行 `hostname` 获取）和厂家配置的 `robot.domain`。
-- 检查左右夹爪安装、机器人碰撞模型、胸相机与参考系的刚性连接后，设置 `robot.geometry_verified: true`。
-- 在 `fixture.boxes_board` 中添加**标定板、盒子、小方块和突出的附件**，测量核对后设置 `fixture.verified: true`。
-- 确认右夹爪空载与工位清空后设置 `environment.other_gripper_empty_confirmed` 和 `environment.confirmed_clear`。
-- 核对相机的规划初值。默认读取已核对的 URDF；也可以显式填写独立获得的 `T_reference_camera` 初值。这个初值只参与规划，不作为新一轮的标定结果。
-
-配置模板默认只有板实体的示例尺寸，不能替代实际夹具测量。板坐标系、包络示例和参数表见 [配置说明](docs/configuration.md)。
-
-### 3. 只读检查与预览
+远程访问需要在自己电脑的终端建立转发，或使用 VS Code 的“端口”面板转发 8772：
 
 ```bash
-bash scripts/robot_env.sh doctor --config robot.local.yaml
-bash scripts/robot_env.sh preview --config robot.local.yaml --port 8780
+ssh -L 8772:127.0.0.1:8772 ROBOT_USER@ROBOT_HOST
 ```
 
-`doctor` 不清错、不松闸、不同步控制目标。任一检查失败时，先按报告修正对应问题。
+服务绑定机器人本机回环地址；自己电脑的 `127.0.0.1` 只有在转发建立后才能访问。若使用其他端口（如 8872），启动参数和转发两端需一致。
 
-预览只提供相机和状态。远程浏览时，将电脑的 8780 转发到机器人 `127.0.0.1:8780`，再在电脑打开 `http://127.0.0.1:8780/`；本地与远端端口保持相同。
+## 每轮标定操作
 
-用厂家工具把已夹稳的板放到胸部相机中央附近，保证整板清晰入画。完成后退出其他运动控制源，保持当前装夹，操作员在场并可使用实体急停。
+1. 选择左臂或右臂。托住标定板，用对应夹爪按钮夹住夹持块；默认指令限力 **80 N**，后端仍检查实际硬件能力。显示的是设定值，不是测得的接触力。
+2. 检查夹持稳定、物体位于已配置包络内、工作区已清空；勾选并点击“确认本轮装夹”。每轮都需要重新确认。
+3. 保持头部、腰部、底盘与另一臂不动，完整图案进入相机红框。程序识别到板后，才可启用键盘微调。
+4. 点击“自动采集”：默认 **30 组训练＋10 组独立验证**。候选姿态由可见性、逆运动学、限位、碰撞和可辨识性条件筛选，不机械复用其他机器人的关节角。
+5. 完成后查看误差和外参，下载本轮 YAML。开合夹爪或改变装夹后需新建一轮。
 
-### 4. 生成当前装夹的新计划
-
-```bash
-bash scripts/robot_env.sh plan --config robot.local.yaml --workdir runs
-```
-
-这一步**不移动机器人**。程序筛选多轴旋转、三层深度的候选，并检查每次转场的限位、全路径碰撞、完整板视野和工具扫掠。成功后输出实际的 `runs/plans/.../plan.json` 路径以及规划用的 `anchor.png`。
-
-规划找不到足够的 40 个姿态时会退出，不会自动降低检查标准。新机器人、重新夹板、换相机/内参、改变身体姿态或工位后，都要重新规划。
-
-### 5. 明确启动自动采集
-
-把下列路径替换成上一步输出的真实路径：
-
-```bash
-bash scripts/robot_env.sh run --config robot.local.yaml --workdir runs \
-  --plan runs/plans/实际目录/plan.json --execute
-```
-
-`--execute` 表示操作者已核对当前装夹和工位未变化、现场可监督，允许左臂运动。执行前再次核验计划、起点、完整角点、配置、URDF 以及碰撞网格内容。计划有效期最多 30 分钟。
-
-每个姿态执行成功后至少等待 4 秒，检查持续关节稳定性，再记录 7 张不同时间戳的图像。拍摄期间仍监测关节与角点晃动；7 张图只算一个姿态。详见 [采集与算法](docs/method.md)。
-
-前 30 个姿态完成后冻结 PARK 结果，之后 10 个验证姿态不参与拟合、算法选择或姿态挑选。完成后保持最后姿态，不自动回原位，也不打开夹爪。
-
-### 6. 查看、停止和导出
-
-另一个终端可运行：
-
-```bash
-handeye status --workdir runs
-handeye stop --workdir runs
-```
-
-`status` 显示最近保存的运行状态。`stop` 请求取消本程序的动作，不是实体急停。中途失败保留全部已有数据，v0.1 不自动续跑或重发动作。动作终态未知时会保留跨目录的阻塞标记；见 [故障处理](docs/troubleshooting.md)。
-
-正常完成会话写入 `runs/sessions/left/实际会话目录/`：
-
-| 文件/目录 | 用途 |
+| 键盘 | 末端动作 |
 | --- | --- |
-| `calibration.yaml` | 给视觉抓取程序的最终交付 |
-| `frozen_training.json` | 仅 30 个训练姿态求解的冻结结果 |
-| `validation.json`、`result.json` | 独立验证统计与汇总 |
-| `samples/train`、`samples/validation` | 每姿态的代表图像和有效测量 |
-| `capture_bursts` | 每组 7 帧、关节、角点、时间戳与拒绝原因 |
-| `executed_plan.json`、`motion_receipts.json` | 计划和每段实际控制器回执 |
-| `recorded_poses.json` | 实际采集位姿记录，仅供审计 |
+| W / S、A / D、Q / E | 参考系下 ±X、±Y、±Z |
+| I / K、J / L、U / O | 绕 X、Y、Z 转动 |
+| Space | 暂停 |
+| Esc | 停稳、保存、计算并退出 |
 
-也可离线重新核验、导出：
+手动运动松键、窗口失焦时停止；自动采集不依赖浏览器焦点。运动终态未知时程序拒绝新动作，应查明原动作状态，不能删掉未决记录强行继续。碰撞检查覆盖模型中的机器人和夹持物，**不会自动感知桌子或人员等外部障碍物**。
+
+## 结果与原理
+
+默认运行数据目录为当前目录下的 `.autocalib/`，可用 `--data-dir PATH` 或 `AUTOCALIB_DATA_DIR` 指定：
+
+- `sessions/<robot>/eye_to_hand/<arm>/<session>/`：配置、图像、配对观测。
+- `results/<session>/handeye.yaml`、`handeye.json`、`report.html`：独立轮次的最终结果。
+- 会话的 `results` 为集中结果目录的相对链接，迁移时应一起保留。
+
+`T_reference_camera` 将相机光学坐标转换到机器人参考坐标，平移单位米。头部示例参考系是 `head_pitch_link`，并非底盘；若要变换到底盘，还需当前机器人运动学。程序不会自动发布 TF 或修改机器人出厂参数。
+
+详见[方法与坐标约定](docs/method.md)、[安装与配置](docs/configuration.md)、[验证与截图来源](docs/validation.md)。
+
+## 开发检查
 
 ```bash
-handeye evaluate --session runs/sessions/left/实际会话目录
-handeye export --session runs/sessions/left/实际会话目录 --output calibration.yaml
-```
-
-验证未达到默认 2 mm / 0.5° 一致性门槛时仍可导出，YAML 会明确标记失败。该指标不是外部测量的绝对抓取精度。使用方法见 [结果格式](docs/output.md) 和 [读取示例](examples/use_calibration.py)。
-
-## 开发与发布
-
-```bash
-python -m pip install -e '.[dev,robot]'
 python -m pytest -q
+node --test tests/browser_focus.test.cjs
+autocalib simulate --data-dir .autocalib
+python scripts/check_release.py
 python -m build
-python scripts/release.py
 ```
 
-自动测试均使用合成图像、数学模型或模拟对象，不控制真实机器人。CI 配置在 [.github/workflows/ci.yml](.github/workflows/ci.yml)。
+单元测试使用合成观测和控制接口替身，不会驱动机器人。`tests/live*_smoke.py` 是需人工显式调用的现场只读检查，不由 pytest 默认收集。
 
-`scripts/release.py` 使用文件允许清单生成源码 ZIP，并扫描 ZIP、sdist、wheel 中的现场身份串和运行数据。不要提交自己的 `robot.local.yaml`、相机图片、会话数据、厂商 SDK 或机器人模型。
+## 许可与来源
 
-MIT 授权只覆盖本项目代码；[第三方依赖说明](THIRD_PARTY_NOTICES.md)中的厂商及开源依赖各自适用其许可证。
+代码沿用 [MIT License](LICENSE)。本版本基于用户提供的自动化标定流程与夹爪适配实现演进，并增加眼在手外求解、夹持板包络、网页装夹、双臂选择及结果管理；不是复用某一台机器人的旧外参。依赖和来源说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

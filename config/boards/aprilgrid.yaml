@@ -1,0 +1,16 @@
+family: aprilgrid
+cols: 6
+rows: 6
+dictionary: DICT_APRILTAG_36h11
+first_marker_id: 0
+marker_length_m: 0.055
+marker_separation_m: 0.0165
+marker_border_bits: 2
+marker_rotation_degrees: 180
+layout: kalibr
+symmetric_corners: true
+detection_scale: 2
+min_tag_edge_pixels: 20
+dimensions_measured: false
+accept_nominal_dimensions: true
+dimension_source: "标定板实物标签照片 20261208-142454.jpg：Size=5.5cm，spacing=1.65cm，start-id=0，end-id=35"

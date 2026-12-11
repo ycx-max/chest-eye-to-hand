@@ -1,0 +1,11 @@
+id: gripper_a
+# 必须与实体安装基准核对，不能把 URDF 的 arm_ee 名称直接当作已确认的物理法兰。
+frame_confirmed: false
+flange_frames:
+  left: null
+  right: null
+# 用户确认：仅接触块变细，长度、安装孔位和伸出位置不变；旧URDF作为保守碰撞包络。
+# 若加装了额外几何，可设source: boxes，填写boxes及允许接触的touch_links。
+geometry_confirmed: true
+collision:
+  source: urdf
